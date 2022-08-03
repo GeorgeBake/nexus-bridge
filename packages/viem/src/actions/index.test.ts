@@ -6,8 +6,6 @@ test('exports actions', () => {
   expect(actions).toMatchInlineSnapshot(`
     {
       "fetchBlockNumber": [Function],
-      "requestAccountAddresses": [Function],
-      "sendTransaction": [Function],
       Symbol(Symbol.toStringTag): "Module",
     }
   `)
