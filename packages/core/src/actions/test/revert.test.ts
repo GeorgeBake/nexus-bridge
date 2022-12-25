@@ -12,7 +12,7 @@ const sourceAccount = accounts[0]
 const targetAccount = accounts[1]
 
 test('reverts', async () => {
-  const balance1 = await getBalance(publicClient, {
+  const balance = await getBalance(publicClient, {
     address: sourceAccount.address,
   })
 
@@ -30,12 +30,12 @@ test('reverts', async () => {
     await getBalance(publicClient, {
       address: sourceAccount.address,
     }),
-  ).not.toBe(balance1)
+  ).not.toBe(balance)
 
   await revert(testClient, { id })
   expect(
     await getBalance(publicClient, {
       address: sourceAccount.address,
     }),
-  ).toBe(balance1)
+  ).toBe(balance)
 })
