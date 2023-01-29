@@ -1,6 +1,6 @@
 import { Abi } from 'abitype'
-import { AbiFunctionSignatureNotFoundError } from '../../errors'
 
+import { AbiFunctionSignatureNotFoundError } from '../../errors'
 import { Hex } from '../../types'
 import { slice } from '../data'
 import { getFunctionSignature } from '../hash'
