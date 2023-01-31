@@ -8,6 +8,8 @@ import { ExtractConstructorArgsFromAbi, Hex } from '../../types'
 import { concatHex } from '../data'
 import { encodeAbi } from './encodeAbi'
 
+const docsPath = '/docs/contract/encodeDeployData'
+
 export function encodeDeployData<TAbi extends Abi = Abi>({
   abi,
   args,
@@ -16,10 +18,11 @@ export function encodeDeployData<TAbi extends Abi = Abi>({
   if (!args || args.length === 0) return bytecode
 
   const description = abi.find((x) => 'type' in x && x.type === 'constructor')
-  if (!description) throw new AbiConstructorNotFoundError()
-  if (!('inputs' in description)) throw new AbiConstructorParamsNotFoundError()
+  if (!description) throw new AbiConstructorNotFoundError({ docsPath })
+  if (!('inputs' in description))
+    throw new AbiConstructorParamsNotFoundError({ docsPath })
   if (!description.inputs || description.inputs.length === 0)
-    throw new AbiConstructorParamsNotFoundError()
+    throw new AbiConstructorParamsNotFoundError({ docsPath })
 
   const data = encodeAbi({
     params: description.inputs,
