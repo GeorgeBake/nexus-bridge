@@ -1,10 +1,164 @@
 import { describe, expect, test } from 'vitest'
+import { polygon } from '../chains'
+import { address } from '../_test'
+import { BaseError } from './base'
 import {
-  InvalidGasArgumentsError,
+  TransactionExecutionError,
   TransactionNotFoundError,
   TransactionReceiptNotFoundError,
   WaitForTransactionReceiptTimeoutError,
 } from './transaction'
+
+describe('TransactionExecutionError', () => {
+  test('no args', async () => {
+    expect(
+      new TransactionExecutionError(new BaseError('error'), {
+        from: address.vitalik,
+      }),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      Request Arguments:
+        from:  0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+
+      Version: viem@1.0.2]
+    `)
+  })
+
+  test('w/ base args', async () => {
+    expect(
+      new TransactionExecutionError(new BaseError('error'), {
+        from: address.vitalik,
+        to: address.usdcHolder,
+        data: '0x123',
+        gas: 420n,
+        nonce: 69,
+        value: 420n,
+      }),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      Request Arguments:
+        from:   0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+        to:     0x5414d89a8bf7e99d732bc52f3e6a3ef461c0c078
+        value:  0.00000000000000042 ETH
+        data:   0x123
+        gas:    420
+        nonce:  69
+
+      Version: viem@1.0.2]
+    `)
+  })
+
+  test('w/ eip1559 args', async () => {
+    expect(
+      new TransactionExecutionError(new BaseError('error'), {
+        from: address.vitalik,
+        to: address.usdcHolder,
+        data: '0x123',
+        gas: 420n,
+        nonce: 69,
+        maxFeePerGas: 420n,
+        maxPriorityFeePerGas: 69n,
+      }),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      Request Arguments:
+        from:                  0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+        to:                    0x5414d89a8bf7e99d732bc52f3e6a3ef461c0c078
+        data:                  0x123
+        gas:                   420
+        maxFeePerGas:          0.00000042 gwei
+        maxPriorityFeePerGas:  0.000000069 gwei
+        nonce:                 69
+
+      Version: viem@1.0.2]
+    `)
+  })
+
+  test('w/ legacy args', async () => {
+    expect(
+      new TransactionExecutionError(new BaseError('error'), {
+        from: address.vitalik,
+        to: address.usdcHolder,
+        data: '0x123',
+        gas: 420n,
+        nonce: 69,
+        gasPrice: 420n,
+      }),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      Request Arguments:
+        from:      0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+        to:        0x5414d89a8bf7e99d732bc52f3e6a3ef461c0c078
+        data:      0x123
+        gas:       420
+        gasPrice:  0.00000042 gwei
+        nonce:     69
+
+      Version: viem@1.0.2]
+    `)
+  })
+
+  test('w/ chain', async () => {
+    expect(
+      new TransactionExecutionError(new BaseError('error'), {
+        chain: polygon,
+        from: address.vitalik,
+        to: address.usdcHolder,
+        data: '0x123',
+        gas: 420n,
+        nonce: 69,
+        value: 420n,
+      }),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      Request Arguments:
+        from:   0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+        to:     0x5414d89a8bf7e99d732bc52f3e6a3ef461c0c078
+        value:  0.00000000000000042 MATIC
+        data:   0x123
+        gas:    420
+        nonce:  69
+
+      Version: viem@1.0.2]
+    `)
+  })
+
+  test('w/ metaMessages', async () => {
+    expect(
+      new TransactionExecutionError(
+        new BaseError('error', { metaMessages: ['omggg!'] }),
+        {
+          chain: polygon,
+          from: address.vitalik,
+          to: address.usdcHolder,
+          data: '0x123',
+          gas: 420n,
+          nonce: 69,
+          value: 420n,
+        },
+      ),
+    ).toMatchInlineSnapshot(`
+      [TransactionExecutionError: error
+
+      omggg!
+       
+      Request Arguments:
+        from:   0xd8da6bf26964af9d7eed9e03e53415d37aa96045
+        to:     0x5414d89a8bf7e99d732bc52f3e6a3ef461c0c078
+        value:  0.00000000000000042 MATIC
+        data:   0x123
+        gas:    420
+        nonce:  69
+
+      Version: viem@1.0.2]
+    `)
+  })
+})
 
 describe('TransactionNotFoundError', () => {
   test('no args', async () => {
@@ -72,12 +226,4 @@ test('WaitForTransactionReceiptTimeoutError', () => {
   expect(() => {
     throw new WaitForTransactionReceiptTimeoutError({ hash: '0x123' })
   }).toThrowError(WaitForTransactionReceiptTimeoutError)
-})
-
-test('InvalidGasArgumentsError', () => {
-  expect(new InvalidGasArgumentsError()).toMatchInlineSnapshot(`
-    [InvalidGasArgumentsError: \`maxFeePerGas\` cannot be less than \`maxPriorityFeePerGas\`
-
-    Version: viem@1.0.2]
-  `)
 })
