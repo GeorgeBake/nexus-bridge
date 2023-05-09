@@ -9,12 +9,16 @@ head:
   - - meta
     - property: og:description
       content: Verifies a typed data signature
-
 ---
 
 # verifyTypedData
 
 Verify that typed data was signed by the provided address.
+
+::: warning ⚠️ WARNING
+This utility can only verify typed data that was signed by an Externally Owned Account (EOA).
+To verify messages from Contract Accounts (& EOA), use the [`publicClient.verifyMessage` Action](../actions/public/verifyMessage.md) instead.
+:::
 
 ## Usage
 
@@ -35,7 +39,7 @@ const message = {
   },
   contents: 'Hello, Bob!',
 } as const
- 
+
 const signature = await walletClient.signTypedData({
   account,
   domain,
@@ -43,8 +47,8 @@ const signature = await walletClient.signTypedData({
   primaryType: 'Mail',
   message,
 })
-
-const valid = await verifyTypedData({ // [!code focus:99]
+// [!code focus:99]
+const valid = await verifyTypedData({
   address: account.address,
   domain,
   types,
@@ -63,7 +67,7 @@ export const domain = {
   chainId: 1,
   verifyingContract: '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC',
 } as const
- 
+
 // The named list of all type definitions
 export const types = {
   Person: [
@@ -84,7 +88,7 @@ import { createWalletClient, custom } from 'viem'
 export const account = '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'
 
 export const walletClient = createWalletClient({
-  transport: custom(window.ethereum)
+  transport: custom(window.ethereum),
 })
 ```
 
@@ -107,7 +111,7 @@ The Ethereum address that signed the original message.
 ```ts
 const valid = await verifyTypedData({
   address: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266', // [!code focus:1]
-  domain: { 
+  domain: {
     name: 'Ether Mail',
     version: '1',
     chainId: 1,
@@ -126,7 +130,7 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...'
+  signature: '0x...',
 })
 ```
 
@@ -158,7 +162,7 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...'
+  signature: '0x...',
 })
 ```
 
@@ -193,7 +197,7 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...'
+  signature: '0x...',
 })
 ```
 
@@ -230,7 +234,7 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...'
+  signature: '0x...',
 })
 ```
 
@@ -253,7 +257,7 @@ const valid = await verifyTypedData({
       { name: 'contents', type: 'string' },
     ],
   },
-  primaryType: 'Mail', 
+  primaryType: 'Mail',
   message: { // [!code focus:11]
     from: {
       name: 'Cow',
@@ -265,7 +269,7 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...'
+  signature: '0x...',
 })
 ```
 
@@ -290,8 +294,8 @@ const valid = await verifyTypedData({
       { name: 'contents', type: 'string' },
     ],
   },
-  primaryType: 'Mail', 
-  message: { 
+  primaryType: 'Mail',
+  message: {
     from: {
       name: 'Cow',
       wallet: '0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826',
@@ -302,6 +306,6 @@ const valid = await verifyTypedData({
     },
     contents: 'Hello, Bob!',
   },
-  signature: '0x...' // [!code focus]
+  signature: '0x...', // [!code focus]
 })
 ```
