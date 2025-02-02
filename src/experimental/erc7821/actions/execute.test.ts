@@ -44,8 +44,8 @@ test('default', async () => {
     contractAddress: contractAddress!,
   })
   await execute(client, {
-    address: client.account.address,
     authorizationList: [authorization],
+    address: client.account.address,
     calls: [
       {
         to: accounts[2].address,
@@ -85,6 +85,7 @@ test('default', async () => {
 
 test('args: opData', async () => {
   const hash = await execute(client, {
+    address: client.account.address,
     calls: [
       {
         to: accounts[2].address,
@@ -96,7 +97,6 @@ test('args: opData', async () => {
       },
     ],
     opData: '0xdeadbeef',
-    address: client.account.address,
   })
   await mine(client, { blocks: 1 })
   const receipt = await getTransactionReceipt(client, { hash })
