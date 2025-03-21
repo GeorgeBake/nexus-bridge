@@ -4,7 +4,7 @@ const sourceId = 11_155_111 // sepolia
 
 export const plumeTestnet = /*#__PURE__*/ defineChain({
   id: 161_221_135,
-  name: 'Plume Testnet',
+  name: 'Plume Testnet (Legacy)',
   nativeCurrency: {
     name: 'Plume Sepolia Ether',
     symbol: 'ETH',
